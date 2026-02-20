@@ -6,53 +6,38 @@ SOX is the binary data format used by Kingdom Under Fire: The Crusaders (PC port
 
 [Overview](#overview) | [File Variants](#file-variants) | [All SOX Files](#all-sox-files) | [References](#references)
 
-**Units & Characters**
+### Units & Characters
 - [TroopInfo.sox](#troopinfosox) — troop combat stats, resistances, formations
 - [CharInfo.sox](#charinfosox) — character/hero definitions
 - [JobInfo.sox](#jobinfosox) — job type metadata and skill mappings
 - [LeaderGeneration.sox](#leadergenerationsox) — leader name pools and templates
 - [SpecialNames.sox](#specialnamessox) — named character overrides
 
-**Skills & Abilities**
+### Skills & Abilities
 - [SkillInfo.sox](#skillinfosox) — skill definitions
 - [AbilityInfo.sox](#abilityinfosox) — ability cooldowns, ranges, effects
 - [AbilityByJob.sox](#abilitybyjobsox) — job-to-ability mappings
 - [SkillPointTable.sox](#skillpointtablesox) — XP progression curve
 
-**Equipment & Items**
+### Equipment & Items
 - [ItemTypeInfo.sox](#itemtypeinfosox) — equipment stats and pricing
 - [ItemAttInfo.sox](#itemattinfosox) — item enchantment/attribute definitions
 - [ResistInfo.sox](#resistinfosox) — resistance type definitions
 
-**World Map & Visuals**
+### World Map & Visuals
 - [WorldMap_TroopInfo.sox](#worldmap_troopinfosox) — world map troop display config
 - [WorldMap_CharInfo.sox](#worldmap_charinfosox) — world map character display config
 - [UnitUVID.sox](#unituvidsox) — unit upgrade/variant ID mappings
 - [UnitUVInfo.sox](#unituvinfosox) — unit UV texture data
 
-**UI & Misc**
+### UI & Misc
 - [LibraryInfo.sox](#libraryinfosox) — library/encyclopedia offsets
 - [FontType.sox](#fonttypesox) — UI font style definitions
 - [KUF2CustomRandomTable.sox](#kuf2customrandomtablesox) — unused random generation config
 
 ## Overview
 
-Every SOX file follows a simple layout:
-
-```
-┌──────────────────────────────┐
-│  Header (8 bytes)            │
-│    uint32  marker  (= 100)   │
-│    uint32  record_count      │
-├──────────────────────────────┤
-│  Records (variable)          │
-│    Fixed or variable-length  │
-│    depending on file type    │
-├──────────────────────────────┤
-│  Footer (64 bytes)           │
-│    "THEND" + space padding   │
-└──────────────────────────────┘
-```
+Every SOX file follows a simple layout: an 8-byte header (uint32 marker `100`, uint32 record count), followed by the records (fixed or variable-length depending on file type), followed by a 64-byte footer (`THEND` + space padding).
 
 A few ground rules:
 
@@ -185,14 +170,14 @@ The file stores resistance fields 14–23 in a slightly different order than how
 |------------|---|-------------|
 | 14: Melee | | Melee |
 | 15: Ranged | | Ranged |
-| **16: Frontal** | ↔ | **Explosion** |
-| **17: Explosion** | ↔ | **Frontal** |
+| 16: Frontal | ↔ | Explosion |
+| 17: Explosion | ↔ | Frontal |
 | 18: Fire | | Fire |
-| **19: Ice** | ↔ | **Lightning** |
-| **20: Lightning** | ↔ | **Ice** |
+| 19: Ice | ↔ | Lightning |
+| 20: Lightning | ↔ | Ice |
 | 21: Holy | | Holy |
-| **22: Curse** | ↔ | **Earth/Poison** |
-| **23: Earth** | ↔ | **Curse** |
+| 22: Curse | ↔ | Earth/Poison |
+| 23: Earth | ↔ | Curse |
 
 The memory order matches the `ResistInfo.sox` ID numbering (0–9). You only need to care about this if you're reading the raw binary and comparing it to runtime memory — if you're editing the file, just follow the field numbering above.
 
