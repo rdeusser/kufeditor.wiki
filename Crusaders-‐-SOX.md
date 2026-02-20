@@ -1,6 +1,6 @@
 # SOX File Format
 
-SOX is the binary data format used by **Kingdom Under Fire: The Crusaders** (PC port) for all structured game data — troop stats, character definitions, skill tables, item properties, and more. This page documents the format itself, each known file type, and the quirks you'll run into when modding.
+SOX is the binary data format used by Kingdom Under Fire: The Crusaders (PC port) for all structured game data — troop stats, character definitions, skill tables, item properties, and more. This page documents the format itself, each known file type, and the quirks you'll run into when modding.
 
 ## Table of Contents
 
@@ -56,11 +56,11 @@ Every SOX file follows a simple layout:
 
 A few ground rules:
 
-- **Byte order** is little-endian throughout.
-- **Encoding** is raw binary. Each field sits in the file as its native type (uint32, int32, uint16, etc.). There is no text encoding layer. Earlier community docs claimed ASCII hex encoding — this was disproven by decompiling the game's SOX reader functions.
-- **Strings** are length-prefixed: a `uint16` byte count followed by that many raw bytes. No null terminator.
-- **Null/empty values** are represented as `-1` (`0xFFFFFFFF`).
-- The one known exception to the standard header is **ItemTypeInfo.sox**, which uses marker `2` instead of `100` and has no THEND footer.
+- Byte order is little-endian throughout.
+- Encoding is raw binary. Each field sits in the file as its native type (uint32, int32, uint16, etc.). There is no text encoding layer. Earlier community docs claimed ASCII hex encoding — this was disproven by decompiling the game's SOX reader functions.
+- Strings are length-prefixed: a `uint16` byte count followed by that many raw bytes. No null terminator.
+- Null/empty values are represented as `-1` (`0xFFFFFFFF`).
+- The one known exception to the standard header is `ItemTypeInfo.sox`, which uses marker `2` instead of `100` and has no THEND footer.
 
 ## File Variants
 
@@ -104,13 +104,13 @@ The game loads the main file first, then overlays localized strings from the mat
 
 The big one. Defines all 43 troop types with their movement, combat, resistance, and leveling stats.
 
-> **Known bug (Patch 4+):** Resistance values are inverted in Patch 4 and later — positive resistance now *increases* damage taken. To get correct behavior, roll back to Patch 3 via Steam depot: `download_depot 1121420 1121421 4395673366137241035`
+> Known bug (Patch 4+): Resistance values are inverted in Patch 4 and later — positive resistance now increases damage taken. To get correct behavior, roll back to Patch 3 via Steam depot: `download_depot 1121420 1121421 4395673366137241035`
 
 ### Structure
 
 Standard 8-byte header, then 43 records of exactly 148 bytes each (37 × int32), followed by the THEND footer.
 
-Every field is stored as a raw **int32** in the file. The game converts them at load time using three divisor constants:
+Every field is stored as a raw int32 in the file. The game converts them at load time using three divisor constants:
 
 | Divisor | Used for |
 |---------|----------|
@@ -164,7 +164,7 @@ Fields that aren't divided are simply cast from int to float (or truncated to by
 
 ### Resistance Values
 
-Resistance fields (14–23) are stored as integers that get divided by 100 to produce a damage multiplier. Higher values mean *more* damage taken:
+Resistance fields (14–23) are stored as integers that get divided by 100 to produce a damage multiplier. Higher values mean more damage taken:
 
 | File Value | Multiplier | Meaning |
 |------------|------------|---------|
@@ -375,20 +375,20 @@ Localized strings from the `_ENG.sox` file fill in display names and description
 
 ## ItemTypeInfo.sox
 
-Equipment definitions for all 96 item types. **This file is an exception to the standard format** — it uses header marker `2` instead of `100` and has no THEND footer.
+Equipment definitions for all 96 item types. This file is an exception to the standard format — it uses header marker `2` instead of `100` and has no THEND footer.
 
 ### Record Fields
 
 Each record has 44 uint32 fields plus one length-prefixed string, totaling 300 bytes in memory. The fields break down as:
 
-- **3 header fields** — item ID, buy price, sell price
-- **6 pair fields (loop A)** — stat pairs at two tiers
-- **4 individual stats**
-- **1 byte + 2 bool flags**
-- **6 pair fields (loop B)** — additional stat pairs
-- **3 more stats + 1 bool flag**
-- **3 × 6 equipment tier slots** — resistance and stat bonuses per enhancement tier
-- **1 Lps string** — item key name
+- 3 header fields — item ID, buy price, sell price
+- 6 pair fields (loop A) — stat pairs at two tiers
+- 4 individual stats
+- 1 byte + 2 bool flags
+- 6 pair fields (loop B) — additional stat pairs
+- 3 more stats + 1 bool flag
+- 3 × 6 equipment tier slots — resistance and stat bonuses per enhancement tier
+- 1 Lps string — item key name
 
 ### Item Naming Convention
 
@@ -415,7 +415,7 @@ Items follow the pattern `X_YY_ZZZ`:
 
 ### Equipment Resistances
 
-Resistance bonuses on equipment come from the item's stat fields within this file, not through ItemAttInfo. Equipment only provides **elemental** resistances (Fire, Lightning, Ice, Holy, Poison, Curse). Physical resistances (Melee, Ranged, Explosion, Frontal) exist only on troops via TroopInfo.sox.
+Resistance bonuses on equipment come from the item's stat fields within this file, not through ItemAttInfo. Equipment only provides elemental resistances (Fire, Lightning, Ice, Holy, Poison, Curse). Physical resistances (Melee, Ranged, Explosion, Frontal) exist only on troops via TroopInfo.sox.
 
 ---
 
@@ -461,9 +461,9 @@ Power values are inversely related to bonus strength: power 2 gives +20–25%, p
 | 21 | Poison | Elemental | Add Poison to attacks |
 | 22 | Curse | Elemental | Add Curse to attacks |
 
-Category 7 (Elemental) adds damage *to* your attacks. It does not provide resistance. There are no resistance attributes in this system at all.
+Category 7 (Elemental) adds damage to your attacks. It does not provide resistance. There are no resistance attributes in this system at all.
 
-**Elemental priority order:** Fire > Lightning > Ice > Holy > Poison > Curse. Vanilla files apply elemental effects with a 15% chance on hit.
+Elemental priority order: Fire > Lightning > Ice > Holy > Poison > Curse. Vanilla files apply elemental effects with a 15% chance on hit.
 
 ---
 
@@ -670,7 +670,7 @@ Font styles use a markup format:
 
 A non-standard SOX file for custom battle random generation. Unlike every other SOX file, it uses a mixed layout with header strings, a 7-entry lookup table, and 9 data records rather than a uniform record array.
 
-This file is **not referenced by the game executable** and appears to be an unused development remnant.
+This file is not referenced by the game executable and appears to be an unused development remnant.
 
 ### Layout
 
