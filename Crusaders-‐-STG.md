@@ -1,12 +1,12 @@
 # STG File Format
 
-STG is the mission data format used by **Kingdom Under Fire: The Crusaders** (PC port) for all unit placement, scripting, and battlefield configuration. Every mission, briefing screen, and world map state is defined by an STG file. This page documents the binary layout, all field definitions, and the practical details you need for modding.
+STG is the mission data format used by Kingdom Under Fire: The Crusaders (PC port) for all unit placement, scripting, and battlefield configuration. Every mission, briefing screen, and world map state is defined by an STG file. This page documents the binary layout, all field definitions, and the practical details you need for modding.
 
 ## Table of Contents
 
 [Overview](#overview) | [File Locations & Naming](#file-locations--naming) | [Related Files](#related-files)
 
-**Format Sections**
+### Format Sections
 - [Header](#header-628-bytes) — magic number, map paths, camera files, AI script, text/trigger IDs
 - [Unit Blocks](#unit-block-544-bytes) — troop definitions, leader/officer config, stat overrides
 - [AreaIDs](#areaid-section) — named map regions for scripting triggers
@@ -14,13 +14,13 @@ STG is the mission data format used by **Kingdom Under Fire: The Crusaders** (PC
 - [Events](#event-section) — condition/action scripting system
 - [Footer](#footer-section) — unit selection slots (briefing files)
 
-**Reference Tables**
+### Reference Tables
 - [UCD](#ucd-unit-control-disposition) — player/enemy/ally/neutral
 - [Direction](#direction) — facing orientation
 - [JobType](#jobtype-unit-types) — all 43 troop types + CharInfo hero characters
 - [AbilityType](#abilitytype) — ability slot values
 
-**Practical Notes**
+### Practical Notes
 - [Briefing Files](#briefing-file-structure) — pre-battle unit selection
 - [Worldmap ID Behavior](#worldmap-id-behavior) — save/load linkage
 - [Text Linking](#text-linking) — connecting events to dialog text
@@ -29,30 +29,6 @@ STG is the mission data format used by **Kingdom Under Fire: The Crusaders** (PC
 ## Overview
 
 Every STG file follows a fixed section order:
-
-```
-┌──────────────────────────────────────┐
-│  Header (628 bytes)                  │
-│    uint32  magic  (= 0x3E9)         │
-│    620 bytes  mission metadata       │
-│    uint32  unit_count                │
-├──────────────────────────────────────┤
-│  Unit Blocks (544 × unit_count)      │
-│    Leader, officers, stats, overrides│
-├──────────────────────────────────────┤
-│  AreaIDs (4 + 84 × area_count)       │
-│    Named map regions for scripting   │
-├──────────────────────────────────────┤
-│  Variables (variable-length)         │
-│    Mission state values              │
-├──────────────────────────────────────┤
-│  Events (variable-length)            │
-│    Condition/action trigger blocks   │
-├──────────────────────────────────────┤
-│  Footer (4 + 8 × footer_count)      │
-│    Unit selection slots (briefings)  │
-└──────────────────────────────────────┘
-```
 
 | Section | Size | Description |
 |---------|------|-------------|
@@ -114,7 +90,7 @@ The header consists of a 4-byte magic number, a 620-byte body, and a 4-byte unit
 
 | Offset | Size | Type | Description |
 |--------|------|------|-------------|
-| 0x000 | 4 | uint32 | **Format magic** `0x3E9` (1001). All STG files share this value — it is a format identifier, not a mission ID. |
+| 0x000 | 4 | uint32 | Format magic `0x3E9` (1001). All STG files share this value — it is a format identifier, not a mission ID. |
 | 0x004 | 4 | int32 | Reserved (-1) |
 | 0x008 | 4 | uint32 | Unknown (typically 1) |
 | 0x00C | 4 | uint32 | Unknown (typically 3) |
@@ -129,11 +105,11 @@ The header consists of a 4-byte magic number, a 620-byte body, and a 4-byte unit
 | 0x148 | 64 | string | Settings file (e.g., `(08)000114.set`) |
 | 0x188 | 64 | string | Sky/cloud effects (e.g., `cloud08.smfx`) |
 | 0x1C8 | 64 | string | AI script file (e.g., `AI1001.txt`, default: `K2TroopAI.txt`) |
-| 0x208 | 2 | uint16 | **Text table ID** — indexes into `UserTextTable{ID}_{LANG}.txt` (0 = none) |
-| 0x20A | 2 | uint16 | **Trigger ID** — matches the mission number (E1001→1001, H0020→20, V2020→2020) |
+| 0x208 | 2 | uint16 | Text table ID — indexes into `UserTextTable{ID}_{LANG}.txt` (0 = none) |
+| 0x20A | 2 | uint16 | Trigger ID — matches the mission number (E1001→1001, H0020→20, V2020→2020) |
 | 0x20C | 64 | string | Cubemap texture (e.g., `cubemap.dds`) |
 | 0x24C | 36 | — | Configuration data |
-| 0x270 | 4 | uint32 | **Unit count** |
+| 0x270 | 4 | uint32 | Unit count |
 
 ---
 
@@ -169,11 +145,11 @@ Each unit block is exactly 544 bytes (0x220). The block is divided into four reg
 |--------|------|------|-------------|
 | 0x54 | 1 | [JobType](#jobtype-unit-types) | Unit type. Values 0–42 are troop types from `K2JobDef.h`. Values ≥ 43 are [CharInfo indices](#charinfo-character-types-values--43) for named characters. |
 | 0x55 | 1 | uint8 | Model ID variant (sub-type within the job type) |
-| 0x56 | 1 | uint8 | **char_id** / [Worldmap ID](#worldmap-id-behavior). Universal linking field across save, STG, and runtime systems. |
+| 0x56 | 1 | uint8 | char_id / [Worldmap ID](#worldmap-id-behavior). Universal linking field across save, STG, and runtime systems. |
 | 0x57 | 1 | uint8 | Level (1–99) |
 | 0x58 | 8 | SkillSlot[4] | Leader skill slots (SkillID + Level per slot) |
 | 0x60 | 92 | AbilityType[23] | Ability/equipment slots (see [AbilityType](#abilitytype), -1 = empty) |
-| 0xBC | 4 | uint32 | **Officer count** (0–2) |
+| 0xBC | 4 | uint32 | Officer count (0–2) |
 
 #### Hero Character Job Types
 
@@ -224,7 +200,7 @@ These values overlap with `K2_JOB_TYPE` enum values 32–42 (see the [JobType no
 | 0x190 | 4 | uint32 | Grid X dimension |
 | 0x194 | 4 | uint32 | Grid Y dimension |
 | 0x198 | 40 | — | Reserved |
-| 0x1C0 | 4 | int32 | **TroopInfo index** — references a record in TroopInfo.sox. If negative, the game computes the index from the unit's formation type at runtime. |
+| 0x1C0 | 4 | int32 | TroopInfo index — references a record in TroopInfo.sox. If negative, the game computes the index from the unit's formation type at runtime. |
 | 0x1C4 | 4 | uint32 | Formation type |
 | 0x1C8 | 88 | float[22] | Stat overrides (all -1.0 = use defaults) |
 
@@ -242,7 +218,7 @@ Follows immediately after the unit blocks. AreaIDs define named rectangular regi
 
 | Offset | Size | Type | Description |
 |--------|------|------|-------------|
-| +0x00 | 4 | uint32 | **AreaID count** |
+| +0x00 | 4 | uint32 | AreaID count |
 | +0x04 | 84 × count | AreaEntry[] | Area entries |
 
 ### AreaID Entry (84 bytes)
@@ -253,7 +229,7 @@ Follows immediately after the unit blocks. AreaIDs define named rectangular regi
 | 0x20 | 4 | uint32 | Unknown constant (observed: 15) |
 | 0x24 | 4 | uint32 | Unknown |
 | 0x28 | 24 | — | Unknown fields |
-| 0x40 | 4 | uint32 | **Area ID** (sequential, referenced by event actions) |
+| 0x40 | 4 | uint32 | Area ID (sequential, referenced by event actions) |
 | 0x44 | 4 | float | Bound X1 (world coordinates) |
 | 0x48 | 4 | float | Bound Y1 (world coordinates) |
 | 0x4C | 4 | float | Bound X2 (world coordinates) |
@@ -261,9 +237,9 @@ Follows immediately after the unit blocks. AreaIDs define named rectangular regi
 
 ### Area Behavior
 
-- **Large areas cause randomized positioning:** if an AreaID covers a large region, any unit spawned or moved to that area is placed at a random position within it.
-- **Minimap visualization:** areas can be shown on the minimap using the `ACT_SHOW_AREA_ON_MINIMAP` action (ID 97).
-- **Respawn actions** (`ACT_RESPAWN_*`) reference both a TroopID and an AreaID. If the target area is large, the spawn position is randomized within it.
+- Large areas cause randomized positioning — if an AreaID covers a large region, any unit spawned or moved to that area is placed at a random position within it.
+- Areas can be shown on the minimap using the `ACT_SHOW_AREA_ON_MINIMAP` action (ID 97).
+- Respawn actions (`ACT_RESPAWN_*`) reference both a TroopID and an AreaID. If the target area is large, the spawn position is randomized within it.
 
 ---
 
@@ -273,7 +249,7 @@ Follows immediately after the AreaID section. Variables store mission state that
 
 | Offset | Size | Type | Description |
 |--------|------|------|-------------|
-| +0x00 | 4 | uint32 | **Variable count** |
+| +0x00 | 4 | uint32 | Variable count |
 | +0x04 | varies | Variable[] | Variable entries (variable-length) |
 
 ### Variable Entry
@@ -290,8 +266,8 @@ Observed variable names include `stage`, `cnt`, `att_castle`, `nCurStage`, `nDeb
 
 ### Variable Usage in Events
 
-- **Read:** `CON_VAR` (condition ID 19) checks a variable's value. Parameters: `[VariableID, Int, Compare]`.
-- **Write:** `ACT_VAR_INT_SET` (action ID 55) sets a variable's value. Parameters: `[VariableID, Int]`.
+- Read: `CON_VAR` (condition ID 19) checks a variable's value. Parameters: `[VariableID, Int, Compare]`.
+- Write: `ACT_VAR_INT_SET` (action ID 55) sets a variable's value. Parameters: `[VariableID, Int]`.
 
 All condition and action types are defined in `CruMission.h`.
 
@@ -299,13 +275,13 @@ All condition and action types are defined in `CruMission.h`.
 
 ## Event Section
 
-Follows immediately after the variable section. Events are the core of mission scripting — each event pairs one or more conditions with one or more actions. Event entries are **variable-length** due to the typed parameter system.
+Follows immediately after the variable section. Events are the core of mission scripting — each event pairs one or more conditions with one or more actions. Event entries are variable-length due to the typed parameter system.
 
 ### Event Block Container
 
 | Offset | Size | Type | Description |
 |--------|------|------|-------------|
-| +0x00 | 4 | uint32 | **Event block count** (typically 1) |
+| +0x00 | 4 | uint32 | Event block count (typically 1) |
 
 Each event block contains:
 
@@ -323,18 +299,18 @@ Each event is read sequentially:
 |------|------|------|-------------|
 | 1 | 64 | char[64] | Event description (editable label for identification) |
 | 2 | 4 | uint32 | Unique event ID (must be unique per mission) |
-| 3 | 4 | uint32 | **Condition count** |
+| 3 | 4 | uint32 | Condition count |
 | 4 | varies | Condition[] | Condition entries |
-| 5 | 4 | uint32 | **Action count** |
+| 5 | 4 | uint32 | Action count |
 | 6 | varies | Action[] | Action entries |
 
 ### Condition Entry
 
 Each condition consists of:
 
-1. **Condition type ID** (uint32) — maps to `CON_*` enums in `CruMission.h`
-2. **Parameter count** (uint32) — number of parameters that follow
-3. **Parameters** — each read via the [Parameter Type System](#parameter-type-system)
+1. Condition type ID (uint32) — maps to `CON_*` enums in `CruMission.h`
+2. Parameter count (uint32) — number of parameters that follow
+3. Parameters — each read via the [Parameter Type System](#parameter-type-system)
 
 Example: `CON_VAR` (ID 19) with parameters `[VariableID, Int, Compare]` checks whether a variable equals a given value.
 
@@ -342,9 +318,9 @@ Example: `CON_VAR` (ID 19) with parameters `[VariableID, Int, Compare]` checks w
 
 Each action consists of:
 
-1. **Action type ID** (uint32) — maps to `ACT_*` enums in `CruMission.h`
-2. **Parameter count** (uint32) — number of parameters that follow
-3. **Parameters** — each read via the [Parameter Type System](#parameter-type-system)
+1. Action type ID (uint32) — maps to `ACT_*` enums in `CruMission.h`
+2. Parameter count (uint32) — number of parameters that follow
+3. Parameters — each read via the [Parameter Type System](#parameter-type-system)
 
 Example: `ACT_VAR_INT_SET` (ID 55) with parameters `[VariableID, Int]` sets a variable to a given value.
 
@@ -377,10 +353,10 @@ Events can reference dialog text by ID from `Data/Text/{LANG}/` files. To find a
 
 Briefing STG files (in `Mission/Briefing/`) control the pre-battle unit selection screen. They share the base STG format with some distinctive characteristics:
 
-- **0 unit blocks** — units come from the corresponding mission file
-- **Area definitions** for unit placement
-- **1 event block** with 1 event (typically briefing configuration actions)
-- **Footer entries** containing unit selection slot data (3–4 entries)
+- 0 unit blocks — units come from the corresponding mission file
+- Area definitions for unit placement
+- 1 event block with 1 event (typically briefing configuration actions)
+- Footer entries containing unit selection slot data (3–4 entries)
 
 ### Briefing-Specific Actions and Conditions
 
@@ -397,7 +373,7 @@ The footer is a counted array of 8-byte entries at the very end of the file.
 
 | Offset | Size | Type | Description |
 |--------|------|------|-------------|
-| +0x00 | 4 | uint32 | **Footer entry count** |
+| +0x00 | 4 | uint32 | Footer entry count |
 | +0x04 | 8 × count | Entry[] | 8-byte entries (2 × uint32 each) |
 
 Each entry:
@@ -407,7 +383,7 @@ Each entry:
 | 0x00 | 4 | uint32 | Slot data 1 (UniqueID / flags) |
 | 0x04 | 4 | uint32 | Slot data 2 (configuration) |
 
-**Observed patterns:**
+Observed patterns:
 
 | File Type | Footer Count | Purpose |
 |-----------|-------------|---------|
@@ -449,7 +425,7 @@ Counter-clockwise from East.
 
 From `K2JobDef.h`. Values 0–42 correspond to the `K2_JOB_TYPE` enum. Values ≥ 43 (`JOB_LAST`) are [CharInfo indices](#charinfo-character-types-values--43) referencing named character records in `CharInfo.sox`.
 
-**Dual-purpose range (32–42):** The enum defines these as unit types (e.g., `JOB_D_BLACK_WYVERN` = 32, `JOB_DO_GHOUL` = 33), but the game also uses values ≥ 32 (0x20) as a threshold for hero/character name resolution. In practice, hero characters like Gerald (32), Ellen (33), Regnier (34), and Kendal (37) use values that overlap with the enum. The game treats any job_type ≥ 0x20 as a CharInfo index for display name lookup, while the unit's combat behavior still depends on the underlying troop type.
+Dual-purpose range (32–42): The enum defines these as unit types (e.g., `JOB_D_BLACK_WYVERN` = 32, `JOB_DO_GHOUL` = 33), but the game also uses values ≥ 32 (0x20) as a threshold for hero/character name resolution. In practice, hero characters like Gerald (32), Ellen (33), Regnier (34), and Kendal (37) use values that overlap with the enum. The game treats any job_type ≥ 0x20 as a CharInfo index for display name lookup, while the unit's combat behavior still depends on the underlying troop type.
 
 | Value | Enum | Unit Type |
 |-------|------|-----------|
@@ -565,8 +541,8 @@ From `K2AbilityDef.h`. Maps to ability slot values in the leader and officer con
 
 The Worldmap ID field (offset 0x56 in the leader configuration) controls how the game saves and loads unit state relative to the world map:
 
-- **0xFF**: Prevents the mission from loading any world map state. The unit is treated as entirely new. This is the safe default for custom units.
-- **Any other value**: The game loads the corresponding world map entry and overwrites the STG unit data with whatever the world map save contains. The unit's type, level, equipment, and officers are all replaced by the saved state.
+- `0xFF`: Prevents the mission from loading any world map state. The unit is treated as entirely new. This is the safe default for custom units.
+- Any other value: The game loads the corresponding world map entry and overwrites the STG unit data with whatever the world map save contains. The unit's type, level, equipment, and officers are all replaced by the saved state.
 
 After a mission completes, the game saves the unit back to the world map entry referenced by this ID. Using an existing Worldmap ID on a different unit type can cause crashes or data corruption.
 
